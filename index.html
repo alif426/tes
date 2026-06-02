@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Informasi Kelulusan Kelas 9</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
+
+    <header class="bg-blue-700 text-white shadow-md">
+        <div class="max-w-4xl mx-auto px-4 py-4 flex items-center gap-3">
+            <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center text-blue-700 text-2xl shadow-inner">
+                <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <div>
+                <h1 class="text-lg font-bold leading-tight">SMP NEGERI INDONESIA</h1>
+                <p class="text-xs text-blue-200">Sistem Informasi Pengumuman Kelulusan T.A 2025/2026</p>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-10">
+        <div class="bg-gradient-to-r from-blue-600 to-indigo-700 text-white rounded-2xl p-6 md:p-8 shadow-lg mb-8">
+            <h2 class="text-2xl md:text-3xl font-extrabold mb-2">Pengumuman Kelulusan Siswa Kelas 9</h2>
+            <p class="text-sm text-blue-100 max-w-xl">Silakan masukkan Nama Lengkap dan NISN Anda secara akurat untuk memverifikasi dan melihat status kelulusan resmi.</p>
+        </div>
+
+        <div class="grid md:grid-cols-12 gap-8 items-start">
+            <div class="md:col-span-5 bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                <h3 class="font-bold text-lg text-slate-900 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-magnifying-glass text-blue-600"></i> Cek Status Anda
+                </h3>
+                
+                <div id="loadingStatus" class="mb-4 text-sm text-amber-600 font-semibold flex items-center gap-2">
+                    <i class="fa-solid fa-spinner animate-spin"></i> Menghubungkan ke database sekolah...
+                </div>
+
+                <form id="cekForm" onsubmit="prosesCek(event)" class="space-y-4 hidden">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Nama Lengkap</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                                <i class="fa-solid fa-user"></i>
+                            </span>
+                            <input type="text" id="inputNama" required
+                                class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" 
+                                placeholder="Masukkan nama lengkap Anda...">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">NISN Siswa</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                                <i class="fa-solid fa-id-card"></i>
+                            </span>
+                            <input type="text" id="inputNisn" required
+                                class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" 
+                                placeholder="Masukkan 10 digit NISN...">
+                        </div>
+                    </div>
+
+                    <button type="submit" 
+                        class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl transition duration-200 shadow-md shadow-blue-200 flex items-center justify-center gap-2 text-sm">
+                        <i class="fa-solid fa-paper-plane"></i> Periksa Hasil
+                    </button>
+                </form>
+            </div>
+
+            <div class="md:col-span-7">
+                <div id="resultPlaceholder" class="bg-white rounded-2xl border-2 border-dashed border-slate-200 p-12 text-center text-slate-400">
+                    <i class="fa-solid fa-folder-open text-5xl mb-3 text-slate-300"></i>
+                    <p class="text-sm">Hasil pengumuman akan muncul di sini setelah Anda mengirimkan form pencarian dengan benar.</p>
+                </div>
+
+                <div id="resultCard" class="hidden bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden transform transition-all duration-300">
+                    <div id="resultHeader" class="p-6 text-white text-center">
+                        <div id="resultIcon" class="text-4xl mb-2"></div>
+                        <h3 id="resultStatusText" class="text-2xl font-extrabold uppercase tracking-wide"></h3>
+                    </div>
+                    <div class="p-6 space-y-4">
+                        <div class="border-b pb-3">
+                            <span class="text-xs text-slate-400 block font-semibold uppercase">Nama Lengkap</span>
+                            <span id="resNama" class="text-lg font-bold text-slate-800"></span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4 border-b pb-3">
+                            <div>
+                                <span class="text-xs text-slate-400 block font-semibold uppercase">NISN</span>
+                                <span id="resNisn" class="text-base font-bold text-slate-700"></span>
+                            </div>
+                            <div>
+                                <span class="text-xs text-slate-400 block font-semibold uppercase">Kelas</span>
+                                <span id="resKelas" class="text-base font-bold text-slate-700"></span>
+                            </div>
+                        </div>
+                        <div class="border-b pb-4">
+                            <span class="text-xs text-slate-400 block font-semibold uppercase">Keterangan</span>
+                            <p id="resKeterangan" class="text-sm text-slate-600 leading-relaxed pt-1"></p>
+                        </div>
+                        
+                        <button type="button" onclick="logoutSiswa()"
+                            class="w-full mt-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 px-4 rounded-xl transition duration-200 flex items-center justify-center gap-2 text-xs border border-slate-300">
+                            <i class="fa-solid fa-right-from-bracket"></i> Keluar / Cek Data Lain
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-slate-900 text-slate-400 py-6 text-center text-xs mt-auto">
+        <p>&copy; 2026 SMP Negeri Indonesia. Seluruh Hak Cipta Dilindungi.</p>
+    </footer>
+
+    <script>
+        const SPREADSHEET_ID = '16nup9b6PIz1L_OPSlQ3RMrCRfiz1AzG4Gy_VaDbptcg'; 
+        const SHEET_NAME = 'Sheet1'; 
+
+        let databaseSiswa = [];
+
+        window.onload = function() {
+            const url = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:json&sheet=${SHEET_NAME}`;
+
+            fetch(url)
+                .then(res => res.text())
+                .then(data => {
+                    const jsonString = data.substring(47, data.length - 2);
+                    const json = JSON.parse(jsonString);
+                    const rows = json.table.rows;
+
+                    // Mengurai kolom spreadsheet secara aman
+                    databaseSiswa = rows.slice(1).map(row => ({
+                        nama: row.c[1] ? String(row.c[1].v).trim() : '',       // Kolom B
+                        nisn: row.c[2] ? String(row.c[2].v).trim() : '',       // Kolom C
+                        kelas: row.c[3] ? String(row.c[3].v).trim() : '',      // Kolom D
+                        status: row.c[4] ? String(row.c[4].v).trim().toUpperCase() : '', // Kolom E
+                        keterangan: row.c[5] ? String(row.c[5].v).trim() : ''  // Kolom F
+                    })).filter(siswa => siswa.nama !== '');
+
+                    // Sembunyikan pesan loading, tampilkan form utama
+                    document.getElementById('loadingStatus').classList.add('hidden');
+                    document.getElementById('cekForm').classList.remove('hidden');
+                })
+                .catch(err => {
+                    console.error(err);
+                    document.getElementById('loadingStatus').innerHTML = 
+                        `<i class="fa-solid fa-circle-xmark text-rose-600"></i> Gagal memuat database sekolah.<br>` +
+                        `<span class="text-xs font-normal text-slate-500">Solusi: Pastikan setelan berbagi link Google Sheets Anda diatur ke "Siapa saja yang memiliki link" dan nama tab di kiri bawah tertulis <b>${SHEET_NAME}</b>.</span>`;
+                });
+        };
+
+        // Memproses tombol kirim hasil kelulusan siswa
+        function prosesCek(event) {
+            event.preventDefault();
+            const inputNama = document.getElementById('inputNama').value.trim().toLowerCase();
+            const inputNisn = document.getElementById('inputNisn').value.trim();
+
+            // Pencarian data harus cocok dua-duanya (Nama DAN NISN)
+            const siswa = databaseSiswa.find(item => 
+                item.nama.toLowerCase() === inputNama && item.nisn === inputNisn
+            );
+
+            const placeholder = document.getElementById('resultPlaceholder');
+            const card = document.getElementById('resultCard');
+            const header = document.getElementById('resultHeader');
+            const icon = document.getElementById('resultIcon');
+            const statusText = document.getElementById('resultStatusText');
+
+            if (siswa) {
+                placeholder.classList.add('hidden');
+                card.classList.remove('hidden');
+
+                document.getElementById('resNama').innerText = siswa.nama;
+                document.getElementById('resNisn').innerText = siswa.nisn;
+                document.getElementById('resKelas').innerText = siswa.kelas;
+                document.getElementById('resKeterangan').innerText = siswa.keterangan || "Tidak ada catatan tambahan.";
+
+                // Logika pewarnaan card (Hijau jika Lulus, Merah jika Tidak Lulus)
+                if (siswa.status.includes('LULUS') && !siswa.status.includes('TIDAK')) {
+                    header.className = "p-6 text-white text-center bg-emerald-600";
+                    icon.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+                    statusText.innerText = "Dinyatakan Lulus";
+                } else {
+                    header.className = "p-6 text-white text-center bg-rose-600";
+                    icon.innerHTML = '<i class="fa-solid fa-circle-xmark"></i>';
+                    statusText.innerText = "Belum Lulus";
+                }
+            } else {
+                alert('Data tidak ditemukan! Pastikan kombinasi Nama Lengkap dan NISN yang Anda masukkan sudah benar.');
+            }
+        }
+
+        // Fungsi Logout untuk mengembalikan tampilan ke awal
+        function logoutSiswa() {
+            // Mengosongkan form input
+            document.getElementById('inputNama').value = "";
+            document.getElementById('inputNisn').value = "";
+
+            // Menukar visibilitas tampilan hasil ke placeholder semula
+            document.getElementById('resultCard').classList.add('hidden');
+            document.getElementById('resultPlaceholder').classList.remove('hidden');
+            
+            // Scroll otomatis kembali ke form atas demi kenyamanan pengguna mobile
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
